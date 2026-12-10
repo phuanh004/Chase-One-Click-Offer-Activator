@@ -4,13 +4,21 @@ on:
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
+    inputs:
+      debug-only:
+        description: Dry run, change nothing
+        type: boolean
+        default: true
 
 jobs:
   close_pending_verification:
     runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
     steps:
       - name: Close issues labelled pending-verification after 10 days
-        uses: actions/stale@v4
+        uses: actions/stale@v11
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           days-before-stale: 0
@@ -19,3 +27,5 @@ jobs:
           close-issue-message: "Closing this issue due to no verification — please reopen or comment if the problem persists."
           only-labels: pending-verification
           operations-per-run: 100
+          # Scheduled runs act; a manual run is a dry run unless unticked.
+          debug-only: ${{ inputs.debug-only || false }}
