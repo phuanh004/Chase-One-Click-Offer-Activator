@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Syntax check
+        run: node --check Chase-One-Click-Offer-Activator.user.js
+
+      - name: Userscript header
+        run: |
+          for key in name version match updateURL downloadURL; do
+            grep -qE "^// @$key[[:space:]]+[^[:space:]]" Chase-One-Click-Offer-Activator.user.js ||
+              { echo "::error::missing @$key"; exit 1; }
+          done
